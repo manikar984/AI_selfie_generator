@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dream Selfie Generator</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      width: 90%;
+      max-width: 900px;
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 2.2rem;
+    }
+    p {
+      text-align: center;
+      opacity: 0.9;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    input[type="file"], textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      color: #ffffff;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .preview {
+      margin-top: 24px;
+      text-align: center;
+    }
+    .preview img {
+      max-width: 100%;
+      height: auto; /* Preserve aspect ratio */
+      border-radius: 12px;
+      margin-top: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .note {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-align: center;
+    }
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 1.8rem; }
+      .container { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Dream Selfie Generator</h1>
+    <p>Upload one selfie, describe your dream look, and generate a 4K-style AI image.</p>
+
+    <div class="form-group">
+      <label for="selfie">Upload Your Selfie</label>
+      <input type="file" id="selfie" accept="image/*" required aria-describedby="selfie-help" />
+      <small id="selfie-help" style="opacity: 0.7;">Supported formats: JPG, PNG, etc.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="prompt">Describe Your Dream Selfie</label>
+      <textarea id="prompt" placeholder="Example: Cinematic lighting, royal look, ultra-realistic, 4K, studio background" required></textarea>
+    </div>
+
+    <button id="generateBtn" type="button">
+      Generate Dream Selfie
+    </button>
+
+    <div class="preview" id="preview"></div>
+
+    <div class="note">
+      Note: This is a frontend demo UI. Connect this interface to an AI image generation API (Stable Diffusion, OpenAI Images, etc.) to generate real 4K images.
+    </div>
+  </div>
+
+  <script>
+console.log("JS LOADED");
+
+document.getElementById("generateBtn").addEventListener("click", generateImage);
+
+async function generateImage() {
+  console.log("Generate button clicked");
+
+  const prompt = document.getElementById("prompt").value.trim();
+  const preview = document.getElementById("preview");
+
+  if (!prompt) {
+    alert("Please enter a prompt");
+    return;
+  }
+
+  preview.innerHTML = "<p>Generating image… please wait</p>";
+
+  try {
+    const res = await fetch("http://localhost:5000/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await res.json();
+    console.log("Backend response:", data);
+
+    preview.innerHTML = `
+      <img src="${data.image}" style="max-width:100%;border-radius:12px;">
+    `;
+  } catch (err) {
+    console.error(err);
+    preview.innerHTML = "<p>Error generating image</p>";
+  }
+}
+</script>
+
+
+</body>
+</html>
